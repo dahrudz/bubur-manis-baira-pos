@@ -28,13 +28,13 @@ export function TopAppBar({ showSearch = true }: { showSearch?: boolean }) {
   }, []);
 
   return (
-    <header className="bg-surface dark:bg-background border-b border-outline-variant flex justify-between items-center h-20 px-container-padding w-full z-30">
-      <div className="flex items-center gap-6">
-        <h1 className="font-store-name text-store-name text-primary dark:text-primary-fixed-dim">
-          Brew &amp; Sip POS
+    <header className="z-30 flex h-16 w-full items-center justify-between border-b border-outline-variant bg-surface px-4 md:px-6 dark:bg-background">
+      <div className="flex items-center gap-4">
+        <h1 className="font-store-name text-[24px] font-semibold leading-none text-primary dark:text-primary-fixed-dim">
+          Bubur Manis Baira POS
         </h1>
-        <div className="h-8 w-px bg-outline-variant" />
-        <div className="flex flex-col">
+        <div className="hidden h-8 w-px bg-outline-variant md:block" />
+        <div className="hidden flex-col md:flex">
           <span className="font-section-title text-section-title text-on-surface">
             {time}
           </span>
@@ -43,21 +43,21 @@ export function TopAppBar({ showSearch = true }: { showSearch?: boolean }) {
           </span>
         </div>
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
         {showSearch && (
-          <div className="bg-surface-container-high flex items-center px-4 py-2 rounded-full h-12 w-80">
-            <MaterialIcon name="search" className="text-on-surface-variant mr-2" />
+          <div className="flex h-11 w-56 items-center rounded-full bg-surface-container-high px-3 md:w-72 xl:w-80">
+            <MaterialIcon name="search" className="mr-2 text-on-surface-variant" />
             <input
-              className="bg-transparent border-none focus:ring-0 w-full text-body-main"
+              className="w-full border-none bg-transparent text-body-main focus:ring-0"
               placeholder="Search menu..."
               type="text"
             />
           </div>
         )}
-        <button className="w-12 h-12 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors active-scale">
+        <button className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-surface-container-high active-scale">
           <MaterialIcon name="schedule" className="text-primary" />
         </button>
-        <button className="w-12 h-12 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors active-scale">
+        <button className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-surface-container-high active-scale">
           <MaterialIcon name="account_circle" className="text-primary" />
         </button>
       </div>

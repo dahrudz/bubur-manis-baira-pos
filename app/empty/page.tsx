@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import { MaterialIcon } from "@/components/material-icon";
 import { TopAppBar } from "@/components/top-app-bar";

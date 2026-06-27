@@ -17,27 +17,37 @@ export default function HomePage() {
     { item: menuItems[3], quantity: 1 },
   ]);
 
+  const selectedCounts = lines.reduce<Record<string, number>>((acc, line) => {
+    acc[line.item.id] = line.quantity;
+    return acc;
+  }, {});
+
   function handleComplete() {
     router.push("/success");
   }
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col">
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
       <TopAppBar />
       <main className="flex flex-1 overflow-hidden">
         <SideNav />
 
-        <section className="flex-1 overflow-y-auto p-container-padding bg-background">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="font-section-title text-section-title">
+        <section className="flex-1 overflow-y-auto bg-background p-4 md:p-5 xl:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-section-title text-section-title text-on-surface">
               All Categories
             </h2>
             <CategoryChips />
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-product-card-gap">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-5 xl:grid-cols-6">
             {menuItems.map((item) => (
-              <ProductCard key={item.id} item={item} onAdd={addToCart} />
+              <ProductCard
+                key={item.id}
+                item={item}
+                onAdd={addToCart}
+                selectedCount={selectedCounts[item.id] ?? 0}
+              />
             ))}
           </div>
         </section>

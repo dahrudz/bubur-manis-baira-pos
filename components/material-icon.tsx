@@ -9,7 +9,11 @@ interface MaterialIconProps {
 export function MaterialIcon({ name, className, filled }: MaterialIconProps) {
   return (
     <span
-      className={cn("material-symbols-outlined", filled && "filled", className)}
+      className={cn(
+        "material-symbols-outlined inline-flex items-center justify-center leading-none",
+        filled && "filled",
+        className
+      )}
     >
       {name}
     </span>
