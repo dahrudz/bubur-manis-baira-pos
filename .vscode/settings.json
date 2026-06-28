@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^cd \"c:\\\\VibeCoding Projects\\\\BuburManisBairaPOS\"; pwd; npm --version$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { MaterialIcon } from "@/components/material-icon";
 import { BottomNav } from "@/components/bottom-nav";
 
@@ -42,10 +43,13 @@ export default function MobileEmptyPage() {
           </div>
 
           <div className="w-full pt-4">
-            <button className="w-full bg-primary text-on-primary h-[56px] rounded-xl font-menu-name text-menu-name shadow-sm hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2">
+            <Link
+              href="/mobile"
+              className="w-full bg-primary text-on-primary h-[56px] rounded-xl font-menu-name text-menu-name shadow-sm hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2"
+            >
               <MaterialIcon name="add_shopping_cart" />
               Browse Menu
-            </button>
+            </Link>
             <button className="mt-4 w-full h-[56px] border border-outline rounded-xl font-body-main text-on-surface-variant hover:bg-surface-container-high transition-colors active:scale-[0.98]">
               View Recent History
             </button>

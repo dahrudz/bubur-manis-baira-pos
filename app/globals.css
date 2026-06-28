@@ -2,8 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap");
+/*
+ * Font loading note: Google Fonts are loaded via <link> tags in
+ * app/layout.tsx (document <head>), NOT via @import here.
+ *
+ * Why: CSS requires @import rules to appear before any other rule in a
+ * stylesheet (only @charset may precede them). Tailwind's @tailwind
+ * directives above expand into real CSS rules at build time, so an
+ * @import placed after them is no longer "first" in the compiled
+ * stylesheet. Browsers silently ignore @import rules that aren't at the
+ * top of the file, which meant the Material Symbols Outlined font file
+ * was never fetched — the icon font never loaded, so the ligature text
+ * (e.g. "restaurant_menu") rendered as plain text instead of a glyph.
+ */
 
 body {
   font-family: "Inter", sans-serif;

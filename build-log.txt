@@ -1,0 +1,38 @@
+﻿
+> brew-and-sip-pos@0.1.0 build
+> next build
+
+  Γû▓ Next.js 14.2.5
+
+   Creating an optimized production build ...
+ Γ£ô Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/13) ...
+   Generating static pages (3/13) 
+   Generating static pages (6/13) 
+   Generating static pages (9/13) 
+ Γ£ô Generating static pages (13/13)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+Γöî Γùï /                                    5.46 kB         104 kB
+Γö£ Γùï /_not-found                          871 B          87.9 kB
+Γö£ Γùï /checkout                            2.23 kB         103 kB
+Γö£ Γùï /empty                               4.73 kB         104 kB
+Γö£ Γùï /error                               2 kB            108 kB
+Γö£ Γùï /loading                             137 B          87.2 kB
+Γö£ Γùï /mobile                              4.14 kB         110 kB
+Γö£ Γùï /mobile/checkout                     3.1 kB          104 kB
+Γö£ Γùï /mobile/empty                        302 B          99.2 kB
+Γö£ Γùï /mobile/success                      2.65 kB         102 kB
+Γöö Γùï /success                             2.35 kB         108 kB
++ First Load JS shared by all            87.1 kB
+  Γö£ chunks/23-e64bdd705c04ec96.js        31.5 kB
+  Γö£ chunks/fd9d1056-7ccf177a8b36ab1f.js  53.6 kB
+  Γöö other shared chunks (total)          1.89 kB
+
+
+Γùï  (Static)  prerendered as static content
+

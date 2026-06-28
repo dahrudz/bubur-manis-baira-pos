@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { MaterialIcon } from "@/components/material-icon";
 import { formatRupiah } from "@/lib/format";
 
@@ -47,8 +48,14 @@ class Particle {
   }
 }
 
-export default function MobileSuccessPage() {
+function MobileSuccessContent() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // The change amount shown here must always come from the transaction
+  // that was just completed (passed via the URL from the checkout page),
+  // never from a hardcoded value or a previous transaction.
+  const searchParams = useSearchParams();
+  const change = Number(searchParams.get("change") ?? 0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -130,7 +137,7 @@ export default function MobileSuccessPage() {
               Change Due
             </p>
             <p className="font-store-name text-[36px] text-primary">
-              {formatRupiah(11000)}
+              {formatRupiah(change)}
             </p>
           </div>
 
@@ -155,5 +162,13 @@ export default function MobileSuccessPage() {
 
       <canvas ref={canvasRef} className="confetti-canvas" />
     </div>
+  );
+}
+
+export default function MobileSuccessPage() {
+  return (
+    <Suspense fallback={null}>
+      <MobileSuccessContent />
+    </Suspense>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { MaterialIcon } from "@/components/material-icon";
 
 interface ReviewLine {
@@ -19,6 +20,7 @@ const initialLines: ReviewLine[] = [
 const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"];
 
 export default function CheckoutPage() {
+  const router = useRouter();
   const [lines, setLines] = useState(initialLines);
   const [cash, setCash] = useState("150000");
 
@@ -45,6 +47,28 @@ export default function CheckoutPage() {
       const next = (c === "0" ? "" : c) + key;
       return next.slice(0, 9);
     });
+  }
+
+  function handleComplete() {
+    // Capture this transaction's real figures first — resetting state
+    // below would otherwise wipe them out before the Success screen ever
+    // gets to see them.
+    const params = new URLSearchParams({
+      subtotal: String(subtotal),
+      tax: String(tax),
+      total: String(total),
+      cash: String(cashValue),
+      change: String(change),
+    });
+
+    // Reset this screen's local transaction state before navigating away,
+    // so if this route's component instance is ever reused (rather than
+    // unmounted) on a later visit, it won't show this transaction's
+    // leftover cash amount and quantities.
+    setCash("0");
+    setLines((prev) => prev.map((l) => ({ ...l, quantity: 0 })));
+
+    router.push(`/mobile/success?${params.toString()}`);
   }
 
   return (
@@ -197,13 +221,13 @@ export default function CheckoutPage() {
       </main>
 
       <div className="fixed bottom-0 left-0 right-0 p-container-padding bg-surface/80 backdrop-blur-lg border-t border-outline-variant z-20">
-        <Link
-          href="/mobile/success"
+        <button
+          onClick={handleComplete}
           className="w-full h-14 bg-primary text-on-primary font-bold text-lg rounded-xl shadow-lg shadow-primary/20 hover:bg-on-primary-fixed-variant transition-all active:scale-[0.98] flex items-center justify-center gap-3"
         >
           <MaterialIcon name="check_circle" />
           Complete Transaction
-        </Link>
+        </button>
       </div>
     </div>
   );

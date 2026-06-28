@@ -1,11 +1,19 @@
 "use client";
 
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { MaterialIcon } from "@/components/material-icon";
 import { formatRupiah } from "@/lib/format";
 
-export default function SuccessPage() {
+function SuccessContent() {
+  // The change amount shown here must always come from the transaction
+  // that was just completed (passed via the URL from the checkout page),
+  // never from a hardcoded value or a previous transaction.
+  const searchParams = useSearchParams();
+  const change = Number(searchParams.get("change") ?? 0);
+
   return (
     <div className="bg-background font-body-main text-on-background overflow-hidden min-h-screen relative">
       {/* Blurred background shell, decorative only */}
@@ -64,7 +72,7 @@ export default function SuccessPage() {
                 Change to return
               </p>
               <p className="text-primary text-[36px] font-extrabold font-price-display">
-                {formatRupiah(11000)}
+                {formatRupiah(change)}
               </p>
             </div>
             <div className="w-full space-y-3">
@@ -85,5 +93,13 @@ export default function SuccessPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SuccessPage() {
+  return (
+    <Suspense fallback={null}>
+      <SuccessContent />
+    </Suspense>
   );
 }

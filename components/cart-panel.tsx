@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { MaterialIcon } from "./material-icon";
 import { formatRupiah } from "@/lib/format";
-import type { CartLine } from "@/lib/types";
+import type { CartLine, TransactionSnapshot } from "@/lib/types";
 
 interface CartPanelProps {
   lines: CartLine[];
@@ -11,7 +11,7 @@ interface CartPanelProps {
   onDecrement: (id: string) => void;
   onRemove: (id: string) => void;
   onClear: () => void;
-  onComplete: () => void;
+  onComplete: (snapshot: TransactionSnapshot) => void;
 }
 
 export function CartPanel({
@@ -29,7 +29,10 @@ export function CartPanel({
   const tax = 0; // Tax (0%) per original design
   const total = subtotal + tax;
 
-  const [cashReceived, setCashReceived] = useState(50000);
+  // Starts at 0 (not a hardcoded demo amount) so that any fresh instance
+  // of this panel begins with an empty cash input and a zero change,
+  // independent of whatever the previous transaction's values were.
+  const [cashReceived, setCashReceived] = useState(0);
   const change = cashReceived - total;
 
   return (
@@ -140,7 +143,9 @@ export function CartPanel({
         </div>
 
         <button
-          onClick={onComplete}
+          onClick={() =>
+            onComplete({ subtotal, tax, total, cashReceived, change })
+          }
           disabled={lines.length === 0 || change < 0}
           className="flex h-[60px] w-full items-center justify-center gap-3 rounded-2xl bg-primary text-lg font-semibold text-on-primary shadow-lg transition-all hover:shadow-primary-container/30 active-scale disabled:cursor-not-allowed disabled:opacity-40"
         >
