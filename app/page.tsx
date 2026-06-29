@@ -8,8 +8,9 @@ import { BottomNav } from "@/components/bottom-nav";
 import { ProductCard } from "@/components/product-card";
 import { CartPanel } from "@/components/cart-panel";
 import { CategoryChips } from "@/components/category-chips";
-import { menuItems } from "@/lib/menu-data";
+import { useMenu } from "@/lib/use-menu";
 import { useCart } from "@/lib/use-cart";
+import { saveTransaction } from "@/lib/save-transaction";
 import type { TransactionSnapshot } from "@/lib/types";
 
 export default function HomePage() {
@@ -17,7 +18,6 @@ export default function HomePage() {
   // The cart always starts empty. It used to be seeded with two demo
   // items, which meant that any time this page's component happened to
   // remount (e.g. after a transaction), the "fresh" cart wasn't actually
-  // empty — it silently came back with the same two demo items, which
   // looked indistinguishable from "the previous cart was retained."
   const { lines, addToCart, increment, decrement, remove, clear } = useCart([]);
 
@@ -33,24 +33,43 @@ export default function HomePage() {
     return acc;
   }, {});
 
-  function handleComplete(snapshot: TransactionSnapshot) {
-    // Reset the transaction now, at the point of completion, rather than
-    // hoping a future navigation will remount the page and reset it for us.
-    clear();
-    setTransactionId((id) => id + 1);
+  async function handleComplete(snapshot: TransactionSnapshot) {
+    // Validate cart and payment
+    if (!lines || lines.length === 0) {
+      alert("Cannot complete an empty cart.");
+      return;
+    }
+    if (snapshot.cashReceived < snapshot.total) {
+      alert("Insufficient cash received.");
+      return;
+    }
 
-    // Carry the just-completed transaction's real figures over to the
-    // Success screen via the URL, rather than having that screen guess
-    // or hardcode a value. Query params are inherently scoped to this one
-    // navigation, so there's no shared/stale state to accidentally reuse.
-    const params = new URLSearchParams({
-      subtotal: String(snapshot.subtotal),
-      tax: String(snapshot.tax),
-      total: String(snapshot.total),
-      cash: String(snapshot.cashReceived),
-      change: String(snapshot.change),
-    });
-    router.push(`/success?${params.toString()}`);
+    try {
+      await saveTransaction({
+        lines,
+        subtotal: snapshot.subtotal,
+        tax: snapshot.tax,
+        total: snapshot.total,
+        cashReceived: snapshot.cashReceived,
+        change: snapshot.change,
+      });
+
+      // Only clear and navigate after a successful save
+      clear();
+      setTransactionId((id) => id + 1);
+
+      const params = new URLSearchParams({
+        subtotal: String(snapshot.subtotal),
+        tax: String(snapshot.tax),
+        total: String(snapshot.total),
+        cash: String(snapshot.cashReceived),
+        change: String(snapshot.change),
+      });
+      router.push(`/success?${params.toString()}`);
+    } catch (e: any) {
+      console.error("Failed to save transaction:", e);
+      alert(e?.message ?? "Failed to save transaction. Please try again.");
+    }
   }
 
   return (
@@ -68,14 +87,27 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-5 xl:grid-cols-6">
-            {menuItems.map((item) => (
-              <ProductCard
-                key={item.id}
-                item={item}
-                onAdd={addToCart}
-                selectedCount={selectedCounts[item.id] ?? 0}
-              />
-            ))}
+            {/** Fetch live menu from Supabase */}
+            {(() => {
+              const { items, loading, error } = useMenu();
+
+              if (loading) {
+                return <div className="col-span-full">Loading menu...</div>;
+              }
+
+              if (error) {
+                return <div className="col-span-full text-error">Error loading menu: {error}</div>;
+              }
+
+              return items.map((item) => (
+                <ProductCard
+                  key={item.id}
+                  item={item}
+                  onAdd={addToCart}
+                  selectedCount={selectedCounts[item.id] ?? 0}
+                />
+              ));
+            })()}
           </div>
         </section>
 

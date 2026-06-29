@@ -6,7 +6,7 @@ import { TopAppBar } from "@/components/top-app-bar";
 import { SideNav } from "@/components/side-nav";
 import { BottomNav } from "@/components/bottom-nav";
 import { ProductCard } from "@/components/product-card";
-import { menuItems } from "@/lib/menu-data";
+import { useMenu } from "@/lib/use-menu";
 
 export default function EmptyStatePage() {
   return (
@@ -29,9 +29,16 @@ export default function EmptyStatePage() {
             All Categories
           </h2>
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-product-card-gap">
-            {menuItems.map((item) => (
-              <ProductCard key={item.id} item={item} onAdd={() => {}} />
-            ))}
+            {(() => {
+              const { items, loading, error } = useMenu();
+
+              if (loading) return <div className="col-span-full">Loading menu...</div>;
+              if (error) return <div className="col-span-full text-error">Error loading menu: {error}</div>;
+
+              return items.map((item) => (
+                <ProductCard key={item.id} item={item} onAdd={() => {}} />
+              ));
+            })()}
           </div>
         </section>
 

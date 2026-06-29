@@ -6,7 +6,8 @@ import Link from "next/link";
 import { MaterialIcon } from "@/components/material-icon";
 import { BottomNav } from "@/components/bottom-nav";
 import { MobileCartSummary } from "@/components/mobile-cart-summary";
-import { menuItems, categoryChips } from "@/lib/menu-data";
+import { categoryChips } from "@/lib/menu-data";
+import { useMenu } from "@/lib/use-menu";
 import { formatRupiah } from "@/lib/format";
 import { useMobileCart } from "@/lib/mobile-cart-context";
 
@@ -66,70 +67,73 @@ export default function MobileMenuPage() {
             Indonesian Sweet Porridges
           </h2>
           <div className="grid grid-cols-2 gap-product-card-gap">
-            {menuItems.map((item) => {
-              const quantity = lines.find((line) => line.item.id === item.id)?.quantity ?? 0;
+            {(() => {
+              const { items, loading, error } = useMenu();
 
-              return (
-                <div
-                  key={item.id}
-                  className="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden flex flex-col group active:scale-95 transition-transform duration-100"
-                >
-                  <div className="aspect-square relative overflow-hidden">
-                    <Image
-                      alt={item.alt ?? item.name}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      src={item.imageUrl}
-                    />
-                    {item.badge && (
-                      <div className="absolute top-2 right-2 bg-primary text-white text-xs px-2 py-1 rounded-lg font-bold">
-                        {item.badge}
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-3 flex flex-col flex-1">
-                    <span className="font-menu-name text-menu-name text-on-surface mb-1">
-                      {item.name}
-                    </span>
-                    {/* Price always gets its own line; controls sit on a
-                        separate row directly below, fixed at 32-36px tall,
-                        so they read cleanly instead of competing with the
-                        price for space on a single cramped row. */}
-                    <div className="mt-auto space-y-1.5">
-                      <span className="block font-price-display text-price-display text-primary">
-                        {formatRupiah(item.price)}
-                      </span>
-                      {quantity === 0 ? (
-                        <button
-                          onClick={() => addToCart(item)}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white transition-all hover:opacity-90 active:scale-90"
-                        >
-                          <MaterialIcon name="add" className="text-[18px]" />
-                        </button>
-                      ) : (
-                        <div className="flex w-fit items-center rounded-full border border-outline-variant bg-surface-container p-0.5">
-                          <button
-                            onClick={() => decrement(item.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-surface-container-highest active-scale"
-                          >
-                            <MaterialIcon name="remove" className="text-[14px]" />
-                          </button>
-                          <span className="min-w-[20px] px-1 text-center text-sm font-semibold">
-                            {quantity}
-                          </span>
-                          <button
-                            onClick={() => increment(item.id)}
-                            className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-surface-container-highest active-scale"
-                          >
-                            <MaterialIcon name="add" className="text-[14px]" />
-                          </button>
+              if (loading) return <div className="col-span-full">Loading menu...</div>;
+              if (error) return <div className="col-span-full text-error">Error loading menu: {error}</div>;
+
+              return items.map((item) => {
+                const quantity = lines.find((line) => line.item.id === item.id)?.quantity ?? 0;
+
+                return (
+                  <div
+                    key={item.id}
+                    className="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden flex flex-col group active:scale-95 transition-transform duration-100"
+                  >
+                    <div className="aspect-square relative overflow-hidden">
+                      <Image
+                        alt={item.alt ?? item.name}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        src={item.imageUrl}
+                      />
+                      {item.badge && (
+                        <div className="absolute top-2 right-2 bg-primary text-white text-xs px-2 py-1 rounded-lg font-bold">
+                          {item.badge}
                         </div>
                       )}
                     </div>
+                    <div className="p-3 flex flex-col flex-1">
+                      <span className="font-menu-name text-menu-name text-on-surface mb-1">
+                        {item.name}
+                      </span>
+                      <div className="mt-auto space-y-1.5">
+                        <span className="block font-price-display text-price-display text-primary">
+                          {formatRupiah(item.price)}
+                        </span>
+                        {quantity === 0 ? (
+                          <button
+                            onClick={() => addToCart(item)}
+                            className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white transition-all hover:opacity-90 active:scale-90"
+                          >
+                            <MaterialIcon name="add" className="text-[18px]" />
+                          </button>
+                        ) : (
+                          <div className="flex w-fit items-center rounded-full border border-outline-variant bg-surface-container p-0.5">
+                            <button
+                              onClick={() => decrement(item.id)}
+                              className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-surface-container-highest active-scale"
+                            >
+                              <MaterialIcon name="remove" className="text-[14px]" />
+                            </button>
+                            <span className="min-w-[20px] px-1 text-center text-sm font-semibold">
+                              {quantity}
+                            </span>
+                            <button
+                              onClick={() => increment(item.id)}
+                              className="flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-surface-container-highest active-scale"
+                            >
+                              <MaterialIcon name="add" className="text-[14px]" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              });
+            })()}
           </div>
         </section>
       </main>

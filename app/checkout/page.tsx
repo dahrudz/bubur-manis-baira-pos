@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MaterialIcon } from "@/components/material-icon";
+import { saveTransaction } from "@/lib/save-transaction";
 
 interface ReviewLine {
   id: string;
@@ -50,25 +51,52 @@ export default function CheckoutPage() {
   }
 
   function handleComplete() {
-    // Capture this transaction's real figures first — resetting state
-    // below would otherwise wipe them out before the Success screen ever
-    // gets to see them.
-    const params = new URLSearchParams({
-      subtotal: String(subtotal),
-      tax: String(tax),
-      total: String(total),
-      cash: String(cashValue),
-      change: String(change),
-    });
+    // Capture this transaction's real figures first — validating and
+    // persisting to Supabase before navigating.
+    (async () => {
+      if (lines.length === 0) {
+        alert("Cannot complete an empty transaction.");
+        return;
+      }
 
-    // Reset this screen's local transaction state before navigating away,
-    // so if this route's component instance is ever reused (rather than
-    // unmounted) on a later visit, it won't show this transaction's
-    // leftover cash amount and quantities.
-    setCash("0");
-    setLines((prev) => prev.map((l) => ({ ...l, quantity: 0 })));
+      if (cashValue < total) {
+        alert("Insufficient cash received.");
+        return;
+      }
 
-    router.push(`/mobile/success?${params.toString()}`);
+      const cartLines = lines.map((l) => ({
+        item: { id: l.id, name: l.name, price: l.unitPrice, imageUrl: "" },
+        quantity: l.quantity,
+      }));
+
+      try {
+        await saveTransaction({
+          lines: cartLines,
+          subtotal,
+          tax,
+          total,
+          cashReceived: cashValue,
+          change,
+        });
+
+        // Only clear UI state and navigate after successful save
+        setCash("0");
+        setLines((prev) => prev.map((l) => ({ ...l, quantity: 0 })));
+
+        const params = new URLSearchParams({
+          subtotal: String(subtotal),
+          tax: String(tax),
+          total: String(total),
+          cash: String(cashValue),
+          change: String(change),
+        });
+
+        router.push(`/mobile/success?${params.toString()}`);
+      } catch (err: any) {
+        console.error("Failed to save transaction:", err);
+        alert(err?.message ?? "Failed to save transaction. Please try again.");
+      }
+    })();
   }
 
   return (

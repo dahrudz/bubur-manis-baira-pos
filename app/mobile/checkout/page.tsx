@@ -9,6 +9,7 @@ import { MobileCheckoutLine } from "@/components/mobile-checkout-line";
 import { useMobileCart } from "@/lib/mobile-cart-context";
 import { formatRupiah } from "@/lib/format";
 import type { TransactionSnapshot } from "@/lib/types";
+import { saveTransaction } from "@/lib/save-transaction";
 
 const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "back"];
 
@@ -46,10 +47,36 @@ export default function MobileCheckoutPage() {
       change,
     };
 
-    clear();
-    router.push(
-      `/mobile/success?subtotal=${snapshot.subtotal}&tax=${snapshot.tax}&total=${snapshot.total}&cash=${snapshot.cashReceived}&change=${snapshot.change}`
-    );
+    (async () => {
+      if (lines.length === 0) {
+        alert("Cannot complete an empty cart.");
+        return;
+      }
+
+      if (snapshot.cashReceived < snapshot.total) {
+        alert("Insufficient cash received.");
+        return;
+      }
+
+      try {
+        await saveTransaction({
+          lines,
+          subtotal: snapshot.subtotal,
+          tax: snapshot.tax,
+          total: snapshot.total,
+          cashReceived: snapshot.cashReceived,
+          change: snapshot.change,
+        });
+
+        clear();
+        router.push(
+          `/mobile/success?subtotal=${snapshot.subtotal}&tax=${snapshot.tax}&total=${snapshot.total}&cash=${snapshot.cashReceived}&change=${snapshot.change}`
+        );
+      } catch (err: any) {
+        console.error("Failed to save transaction:", err);
+        alert(err?.message ?? "Failed to save transaction. Please try again.");
+      }
+    })();
   }
 
   if (lines.length === 0) {
